@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="PLU Practice">
 <title>PLU Practice</title>
 <style>
 :root{--navy:#3b3a66;--line:#7e8fc4;--ink:#1c2233;--muted:#4a5688;--green:#3f9b3f;--red:#c8412a;--red-soft:#ffd9d3;--soft:#d6f5de}
@@ -64,7 +68,10 @@ h1{font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.04em;color:#
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:3px;background:#fff}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #e3e7f5;white-space:nowrap}th{background:#d3dbf8;color:#2a3566;font-size:11px;text-transform:uppercase;letter-spacing:.08em}tr:last-child td{border:0}
 .duplicate{color:#a85d00;font-size:11px}.side-note{font-size:12px;color:var(--muted);margin-top:12px}
 .modal-back{position:fixed;inset:0;background:#0b0e2299;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-back.show{display:flex}.modal{background:#e4e9fb;border:2px solid #2f3a86;border-radius:4px;padding:20px;width:min(100%,480px);box-shadow:0 20px 60px #0005}.modal h2{margin:0 0 14px;color:#2a3566}
-@media(max-width:860px){.pos{grid-template-columns:1fr}.item-card{min-height:200px}.photo{height:115px}.settings-grid{grid-template-columns:1fr 1fr 1fr}.toggle{min-height:56px;font-size:12px;padding:8px}.hintbar{margin-top:0}}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}.app{height:100%;max-width:1180px;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.frame{flex:1;min-height:0;display:flex;flex-direction:column}.body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}.keypad-wrap{--k:min(calc((100cqw - 40px)/4.4),9.5vh)}
+.lockbtn{display:flex;align-items:center;gap:8px}.lockbtn .switch{width:18px;height:18px;border-color:#1f2a5c;background:#fff}.lockbtn .switch:checked{background:#2fa84f}
+html.free,html.free body{height:auto;overflow:auto;overscroll-behavior:auto}html.free .app{height:auto;min-height:100%}html.free .body{overflow:visible}
+@media(max-width:700px){.pos{grid-template-columns:1fr}.item-card{min-height:200px}.photo{height:115px}.settings-grid{grid-template-columns:1fr 1fr 1fr}.toggle{min-height:56px;font-size:12px;padding:8px}.hintbar{margin-top:0}}
 @media(max-width:520px){.app{padding:6px}.frame{border-width:6px}.body{padding:8px}.panel{padding:12px}.settings-grid{grid-template-columns:1fr}.stats{gap:10px}.weight .wl{font-size:17px}.manage-grid,.form-row{grid-template-columns:1fr 1fr}.form-row .primary{grid-column:1/-1}}
 </style>
 </head>
@@ -73,7 +80,7 @@ h1{font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.04em;color:#
 <header class="menubar">
   <h1>PLU Practice</h1>
   <nav class="tabs"><button class="tab active" id="practiceTab">Practice</button><button class="tab" id="manageTab">Manage produce</button></nav>
-  <div class="header-actions"><button class="smallbtn" id="exportBtn">Export list</button><button class="smallbtn" id="importBtn">Import list</button><input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden></div>
+  <div class="header-actions"><label class="smallbtn lockbtn">Lock scroll <input class="switch" type="checkbox" id="lockScroll" checked></label><button class="smallbtn" id="exportBtn">Export list</button><button class="smallbtn" id="importBtn">Import list</button><input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden></div>
 </header>
 <div class="body">
 <section class="practice-view" id="practiceView">
@@ -240,6 +247,10 @@ function download(blob,name){const a=document.createElement("a");a.href=URL.crea
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;const txt=await file.text();try{let incoming;if(file.name.toLowerCase().endsWith(".csv")){incoming=txt.trim().split(/\r?\n/).slice(1).map(line=>{const [name,code]=line.split(",");return{name:name?.trim(),code:code?.trim(),image:""};});}else incoming=JSON.parse(txt);if(!Array.isArray(incoming)||!incoming.every(x=>x.name&&x.code))throw Error();const replace=confirm("Import this list? Choose OK to replace your current list, or Cancel to add these items.");items=replace?incoming.map((x,i)=>({...x,id:Date.now()+i,image:x.image||""})):items.concat(incoming.map((x,i)=>({...x,id:Date.now()+i+Math.random(),image:x.image||""})));saveItems();drawRows();chooseItem();alert("Produce list imported.");}catch{alert("Couldn't read that file. Use a JSON export from this app, or a CSV with columns named name,code.");}e.target.value="";};
 document.addEventListener("keydown",e=>{if($("manageView").classList.contains("active")||$("editModal").classList.contains("show"))return;if(/^[0-9]$/.test(e.key))pressDigit(e.key);else if(e.key==="Backspace")backspace();else if(e.key==="Escape")clearInput();else if(e.key==="Enter"){if(pluArmed)submit();else if(input)submit();}});
+const lk=$("lockScroll");
+function applyLock(){document.documentElement.classList.toggle("free",!lk.checked);try{localStorage.setItem("plu-lock",lk.checked?"1":"0");}catch{}}
+try{if(localStorage.getItem("plu-lock")==="0")lk.checked=false;}catch{}
+lk.addEventListener("change",applyLock);applyLock();
 chooseItem();
 </script>
 </body>
