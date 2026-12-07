@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PLU Practice</title>
+<style>
+:root{--navy:#3b3a66;--line:#7e8fc4;--ink:#1c2233;--muted:#4a5688;--green:#3f9b3f;--red:#c8412a;--red-soft:#ffd9d3;--soft:#d6f5de}
+*{box-sizing:border-box}body{margin:0;background:#16181d;color:var(--ink);font:16px/1.35 Arial,Helvetica,system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}
+.app{max-width:1080px;margin:0 auto;padding:12px}
+.frame{background:linear-gradient(135deg,#8ea3e6,#b1c0f4);border:9px solid #0b0c0f;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0008}
+.menubar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;background:linear-gradient(#d3dbf8,#a9b7ea);border-bottom:1px solid var(--line)}
+h1{font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.04em;color:#2a3566}
+.sub{color:var(--muted);font-size:13px}
+.header-actions,.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.smallbtn,.tab{border:1px solid #6d7bb0;background:linear-gradient(#f3f5ff,#cdd5f3);color:#1f2a5c;border-radius:3px;padding:6px 11px;font-weight:700;font-size:13px}
+.tab.active{background:linear-gradient(#2f3a86,#232c6b);color:#fff}
+.body{padding:12px}
+.panel{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:4px;padding:16px}
+.pos{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.95fr);gap:12px;align-items:stretch}
+.item-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;min-height:260px}
+.photo{width:100%;max-width:230px;height:140px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;border-radius:4px;background:rgba(255,255,255,.55);border:1px solid var(--line);overflow:hidden;font-size:66px}
+.photo img{width:100%;height:100%;object-fit:contain}
+.item-name{font-size:clamp(24px,3.2vw,34px);font-weight:900;color:#262626;text-transform:uppercase;line-height:1.05;text-shadow:0 1px 0 #fff8}
+.item-code{font-size:clamp(28px,3.6vw,40px);font-weight:900;color:#1b2a78;margin-top:6px;letter-spacing:.06em}
+.hidden-note{font-size:12px;color:var(--muted);margin-top:6px}
+.msgbar{position:relative;height:72px;background:linear-gradient(#4a4a7c,#34345c);border:1px solid #23234a;border-radius:2px;padding:6px 12px;color:#fff;overflow:hidden}
+.display-label{font-size:12px;color:#d7daf5;font-weight:700}
+.screen-overlay{font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;opacity:1;color:#fff}
+.screen-overlay.good,.screen-overlay.bad{color:#fff}.msgbar{transition:background .15s,border-color .15s}.msgbar.good{background:linear-gradient(#1f7a3a,#124f25);border-color:#0b3418}.msgbar.bad{background:linear-gradient(#ff3b30,#d4150b);border-color:#8f0d06}.display-label{color:#fff;opacity:.8}
+.screen-wrap{position:relative;margin-top:8px;height:50px}
+.screen{height:50px;background:#fff;border:1px solid #9aa3c9;border-radius:2px;display:flex;align-items:center;justify-content:flex-end;padding:0 46px 0 14px;font-size:30px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;color:#222;transition:background-color .15s}
+.screen-wrap:after{content:"";position:absolute;right:14px;top:14px;width:20px;height:22px;background:#1f4a22;border:1px solid #0e2a10}
+.screen.is-correct{background:var(--soft)}.screen.is-wrong{background:var(--red-soft)}
+.keypad-wrap{container-type:inline-size;display:flex;justify-content:center;gap:10px;margin-top:10px;align-items:flex-end;--k:min(calc((100cqw - 40px)/4.4),11vh)}
+.keypad{flex:none;display:grid;grid-template-columns:repeat(3,var(--k));gap:7px;padding:8px;background:#cfd2de;border:1px solid #9aa3c9;border-radius:2px}
+.key{width:var(--k);height:var(--k);padding:0;border:1px solid #9a9aa6;border-radius:3px;background:linear-gradient(#f6f6f8,#d6d6dc);box-shadow:inset 0 1px #fff,0 1px 0 #6e6e78;font-size:calc(var(--k)*.38);font-weight:700;color:#2a2a30;user-select:none}
+.key:active{background:linear-gradient(#cfcfd6,#e4e4e8);transform:translateY(1px)}
+.key.utility,.key.enter{font-size:calc(var(--k)*.32)}
+.plu-btn{flex:none;width:calc(var(--k)*1.4);height:calc(var(--k)*1.4);font-size:calc(var(--k)*.2);padding:4px;border:1px solid #1d5a1d;border-radius:3px;background:linear-gradient(#4fb04f,#2f862f);color:#fff;font-weight:800;text-transform:uppercase;box-shadow:inset 0 1px #fff6;line-height:1.2}
+.plu-btn:active{filter:brightness(.88)}
+.weight{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:linear-gradient(#4a72dc,#3358c6);border:1px solid #243f95;border-radius:2px;color:#fff}
+.weight .wl{font-size:22px;font-weight:800}
+.stats{display:flex;gap:16px}.stat{text-align:center}.stat strong{display:block;font-size:24px;line-height:1}.stat span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.side{display:flex;flex-direction:column;gap:8px}
+.side h2{font-size:13px;margin:0;color:#2a3566;text-transform:uppercase;letter-spacing:.05em}
+.settings-grid{display:grid;gap:8px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:10px 14px;color:#fff;font-weight:800;font-size:15px;text-transform:uppercase;border:1px solid #0005;border-radius:3px;cursor:pointer;box-shadow:inset 0 1px #fff4}
+.t1{background:linear-gradient(#4d8cf0,#2f63c4)}.t2{background:linear-gradient(#f3cc4a,#d9a91c);color:#2a2410}.t3{background:linear-gradient(#ee7d48,#d4521f)}
+.toggle:has(.switch:not(:checked)){filter:grayscale(.85) brightness(.82)}
+.switch{appearance:none;width:24px;height:24px;border:2px solid #fff;background:#0004;border-radius:2px;flex:none;cursor:pointer}.switch:checked{background:#2fd35f}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.secondary{border:1px solid #0005;border-radius:3px;padding:10px 12px;font-weight:800;text-transform:uppercase;font-size:14px;color:#fff;background:linear-gradient(#d65a42,#b3361f);min-height:50px}
+#skipBtn{background:linear-gradient(#f3cc4a,#d9a91c);color:#2a2410}
+.hintbar{background:linear-gradient(#52b552,#2f8a2f);border:1px solid #1d5a1d;border-radius:3px;color:#fff;font-weight:700;font-size:12px;padding:9px 12px;margin-top:auto}
+.manage{display:none}.manage.active{display:block}.practice-view.hidden{display:none}
+.manage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#2a3566}.field input,.field select{width:100%;border:1px solid #9aa3c9;border-radius:2px;padding:10px;background:#fff;color:var(--ink)}
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:9px;align-items:end}
+.primary{background:linear-gradient(#52b552,#2f8a2f);color:#fff;border:1px solid #1d5a1d;border-radius:3px;padding:11px 15px;font-weight:800;text-transform:uppercase}
+.manage .secondary{min-height:0;padding:7px 10px;font-size:12px;margin-right:4px;color:#1f2a5c;background:linear-gradient(#f3f5ff,#cdd5f3);border-color:#6d7bb0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.toolbar input{flex:1;min-width:170px;border:1px solid #9aa3c9;border-radius:2px;padding:10px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:3px;background:#fff}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #e3e7f5;white-space:nowrap}th{background:#d3dbf8;color:#2a3566;font-size:11px;text-transform:uppercase;letter-spacing:.08em}tr:last-child td{border:0}
+.duplicate{color:#a85d00;font-size:11px}.side-note{font-size:12px;color:var(--muted);margin-top:12px}
+.modal-back{position:fixed;inset:0;background:#0b0e2299;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-back.show{display:flex}.modal{background:#e4e9fb;border:2px solid #2f3a86;border-radius:4px;padding:20px;width:min(100%,480px);box-shadow:0 20px 60px #0005}.modal h2{margin:0 0 14px;color:#2a3566}
+@media(max-width:860px){.pos{grid-template-columns:1fr}.item-card{min-height:200px}.photo{height:115px}.settings-grid{grid-template-columns:1fr 1fr 1fr}.toggle{min-height:56px;font-size:12px;padding:8px}.hintbar{margin-top:0}}
+@media(max-width:520px){.app{padding:6px}.frame{border-width:6px}.body{padding:8px}.panel{padding:12px}.settings-grid{grid-template-columns:1fr}.stats{gap:10px}.weight .wl{font-size:17px}.manage-grid,.form-row{grid-template-columns:1fr 1fr}.form-row .primary{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app"><div class="frame">
+<header class="menubar">
+  <h1>PLU Practice</h1>
+  <nav class="tabs"><button class="tab active" id="practiceTab">Practice</button><button class="tab" id="manageTab">Manage produce</button></nav>
+  <div class="header-actions"><button class="smallbtn" id="exportBtn">Export list</button><button class="smallbtn" id="importBtn">Import list</button><input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden></div>
+</header>
+<div class="body">
+<section class="practice-view" id="practiceView">
+<div class="pos">
+  <div class="item-card">
+    <div class="photo" id="photo">🥬</div>
+    <div class="item-name" id="itemName">Artichoke</div>
+    <div class="item-code" id="itemCode">4084</div>
+    <div class="hidden-note" id="hiddenNote"></div>
+  </div>
+  <main>
+    <div class="msgbar">
+      <div class="display-label">Result</div>
+      <div class="screen-overlay" id="screenOverlay" aria-live="polite"></div>
+    </div>
+    <div class="screen-wrap"><div class="screen" id="screen" aria-live="polite"></div></div>
+    <div class="keypad-wrap">
+      <div class="keypad" id="keypad">
+        <button class="key utility" data-action="clear">C</button><button class="key utility" data-action="back">B</button><button class="key enter" data-action="enter">E</button>
+        <button class="key" data-digit="7">7</button><button class="key" data-digit="8">8</button><button class="key" data-digit="9">9</button>
+        <button class="key" data-digit="4">4</button><button class="key" data-digit="5">5</button><button class="key" data-digit="6">6</button>
+        <button class="key" data-digit="1">1</button><button class="key" data-digit="2">2</button><button class="key" data-digit="3">3</button>
+        <button class="key" data-digit="0">0</button><button class="key" data-digit="00">00</button><button class="key" data-digit=".">.</button>
+      </div>
+      <button class="plu-btn" id="pluButton">PLU<br>CODE</button>
+    </div>
+    <div class="weight">
+      <div class="wl">Score:</div>
+      <div class="stats">
+        <div class="stat"><strong id="correctCount">0</strong><span>Correct</span></div>
+        <div class="stat"><strong id="attemptCount">0</strong><span>Attempts</span></div>
+        <div class="stat"><strong id="accuracy">—</strong><span>Accuracy</span></div>
+      </div>
+    </div>
+  </main>
+  <aside class="side">
+    <h2>What do you want to see?</h2>
+    <div class="settings-grid">
+      <label class="toggle t1">Produce picture <input class="switch" type="checkbox" id="showPicture" checked></label>
+      <label class="toggle t2">Produce name <input class="switch" type="checkbox" id="showName" checked></label>
+      <label class="toggle t3">Correct PLU code <input class="switch" type="checkbox" id="showCode" checked></label>
+    </div>
+    <div class="btn-row"><button class="secondary" id="skipBtn">Skip item</button><button class="secondary" id="resetStats">Reset score</button></div>
+    <div class="hintbar">PLU first: tap PLU CODE, enter the digits, then tap E. Or enter the digits first and tap PLU CODE to submit.</div>
+  </aside>
+</div>
+</section>
+<section class="manage" id="manageView">
+<div class="panel">
+  <h2 style="margin:0 0 5px;color:#2a3566">Your produce list</h2><div class="sub" style="margin-bottom:16px">Add as many items as you like. Your changes are saved in this browser.</div>
+  <div class="form-row">
+    <label class="field">Produce name<input id="newName" placeholder="e.g. Green apple"></label>
+    <label class="field">PLU code<input id="newCode" placeholder="e.g. 4139" inputmode="numeric"></label>
+    <label class="field">Picture (optional)<input id="newImage" type="file" accept="image/*"></label>
+    <button class="primary" id="addBtn">Add produce</button>
+  </div>
+  <div class="toolbar"><input id="searchList" placeholder="Search produce or PLU code"><span id="itemTotal" class="sub" style="align-self:center"></span></div>
+  <div class="table-wrap"><table><thead><tr><th>Produce</th><th>PLU code</th><th>Picture</th><th>Actions</th></tr></thead><tbody id="produceRows"></tbody></table></div>
+  <p class="side-note">Duplicate PLU codes are flagged automatically whenever two or more items share the same code.</p>
+</div>
+</section>
+</div>
+</div></div>
+<div class="modal-back" id="editModal"><div class="modal">
+<h2>Edit produce</h2>
+<div class="manage-grid">
+<label class="field">Name<input id="editName"></label><label class="field">PLU code<input id="editCode" inputmode="numeric"></label>
+<label class="field" style="grid-column:1/-1">Replace picture (optional)<input id="editImage" type="file" accept="image/*"></label>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="smallbtn" id="cancelEdit">Cancel</button><button class="primary" id="saveEdit">Save changes</button></div>
+</div></div>
+<script>
+const initialItems = [
+["Artichoke","4084"],["Haas Avocado","4770"],["Cantaloupe","90"],["Carrots","4562"],["Cilantro","4889"],["Culantro","4508"],["Corn","135"],["Cucumber","4062"],["English Cucumber","4593"],["Garlic","4608"],["Red Mango","4959"],["Honeydew","4034"],["Papaya","4052"],["Flat Parsley","4901"],["Curly Parsley","4900"],["Pineapple","250"],["Green Plantain","4235"],["Yellow Plantain","3170"],["Shallots","291"],["Seedless Watermelon","4032"],["Seeded Watermelon","4031"],["Yellow Meat Watermelon","4340"],["Shrimp","5611"],["Pool Salt","367"],["Banana","4011"],["Green Cooking Banana","4231"],["Beet Root","4540"],["Bell Pepper","4065"],["Red BP","4688"],["Orange BP","3121"],["Yellow BP","4689"],["Cabbage","4069"],["Red Cabbage","4554"],["Eggplant","4081"],["Japanese Eggplant","1466"],["Purple Eggplant","3090"],["Ginger","4612"],["Green Beans","4066"],["Lemons","4053"],["Limes","4048"],["Nectarine","4036"],["Okra","4655"],["Yellow Onion","4093"],["White Onion","4663"],["Red Onion","4082"],["Vidalia Onion","4159"],["Navel Orange","4012"],["Peach","4044"],["Habanero Pepper","3125"],["Poblano Pepper","4705"],["Jalapeno Pepper","4693"],["Serrano Pepper","4709"],["Plum","4440"],["Russet Potato","1350"],["White Potato","4072"],["Gold Potato","4727"],["Red Potato","4073"],["Sweet Potato","4091"],["Yellow Squash","4784"],["Zucchini","4067"],["Mirliton","4761"],["Butternut Squash","4759"],["Creole Tomato","4800"],["Vine Tomato","4064"],["Roma Tomato","4087"],["Pear","4416"]
+].map(([name,code],i)=>({id:i+1,name,code,image:""}));
+const STORAGE_KEY = "plu-practice-items-v2";
+let items = loadItems(), current = null, input = "", overlayMsg = "", overlayType = "", pluArmed = false, correct=0, attempts=0, editId=null;
+const $ = id => document.getElementById(id);
+function loadItems(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(v)&&v.length?v:initialItems.map(x=>({...x}));}catch{return initialItems.map(x=>({...x}));}}
+function saveItems(){localStorage.setItem(STORAGE_KEY,JSON.stringify(items));}
+function setOverlay(msg="",type=""){overlayMsg=msg;overlayType=type;render();}
+function clearOverlay(){if(overlayMsg||overlayType){overlayMsg="";overlayType="";}}
+function chooseItem(keepOverlay=false){
+  if(!items.length){current=null;render();return;}
+  let pool=items.filter(x=>!current||x.id!==current.id);
+  if(!pool.length)pool=items;
+  current=pool[Math.floor(Math.random()*pool.length)];
+  input="";
+  pluArmed=false;
+  if(!keepOverlay){overlayMsg="";overlayType="";}
+  render();
+}
+function render(){
+  $("itemName").textContent=current?.name||"Add produce to begin";
+  $("itemCode").textContent=current?.code||"";
+  $("photo").innerHTML=current?.image?`<img src="${current.image}" alt="${escapeHtml(current.name)}">`:`<span>${emojiFor(current?.name||"")}</span>`;
+  $("itemName").style.display=$("showName").checked?"":"none";
+  $("itemCode").style.display=$("showCode").checked?"":"none";
+  $("photo").style.display=$("showPicture").checked?"flex":"none";
+  let hidden=[];if(!$("showPicture").checked)hidden.push("picture");if(!$("showName").checked)hidden.push("name");if(!$("showCode").checked)hidden.push("code");
+  $("hiddenNote").textContent=hidden.length?`Hidden: ${hidden.join(", ")}`:"";
+  const scr=$("screen");
+  scr.textContent=input;
+  const mb=$("screenOverlay").parentElement;
+  mb.classList.toggle("good",overlayType==="good");
+  mb.classList.toggle("bad",overlayType==="bad");
+  const ov=$("screenOverlay");
+  ov.textContent=overlayMsg;
+  ov.className="screen-overlay"+(overlayMsg?" show":"")+(overlayType?" "+overlayType:"");
+  $("correctCount").textContent=correct;$("attemptCount").textContent=attempts;$("accuracy").textContent=attempts?Math.round(correct/attempts*100)+"%":"—";
+}
+function emojiFor(name){let n=name.toLowerCase();if(n.includes("banana")||n.includes("plantain"))return"🍌";if(n.includes("pepper"))return"🫑";if(n.includes("tomato"))return"🍅";if(n.includes("potato"))return"🥔";if(n.includes("onion")||n.includes("shallot")||n.includes("garlic"))return"🧅";if(n.includes("melon")||n.includes("cantaloupe")||n.includes("honeydew"))return"🍈";if(n.includes("watermelon"))return"🍉";if(n.includes("lemon"))return"🍋";if(n.includes("lime"))return"🍋";if(n.includes("orange"))return"🍊";if(n.includes("pear"))return"🍐";if(n.includes("peach")||n.includes("nectarine"))return"🍑";if(n.includes("plum"))return"🫐";if(n.includes("mango")||n.includes("papaya"))return"🥭";if(n.includes("pineapple"))return"🍍";if(n.includes("avocado"))return"🥑";if(n.includes("corn"))return"🌽";if(n.includes("carrot"))return"🥕";if(n.includes("cucumber")||n.includes("zucchini")||n.includes("squash")||n.includes("mirliton"))return"🥒";if(n.includes("eggplant"))return"🍆";if(n.includes("cabbage")||n.includes("lettuce")||n.includes("artichoke"))return"🥬";if(n.includes("beet"))return"🫜";if(n.includes("shrimp"))return"🦐";if(n.includes("salt"))return"🧂";if(n.includes("ginger"))return"🫚";return"🥦";}
+function pressDigit(d){
+  if(!current)return;
+  clearOverlay();
+  if(d==="."&&!input.includes(".")){input+=".";}
+  else if(d!=="."){if(input.length<8)input+=d;}
+  render();
+}
+function clearInput(){input="";clearOverlay();render();}
+function backspace(){
+  if(!current)return;
+  clearOverlay();
+  input=input.slice(0,-1);
+  render();
+}
+function submit(){
+  if(!current)return;
+  if(!input){setOverlay("Enter a code first.","bad");return;}
+  const entered=input;
+  input="";
+  attempts++;
+  if(entered===current.code){
+    correct++;
+    overlayMsg=`${current.name}`;
+    overlayType="good";
+    chooseItem(true);
+  }else{
+    const matchingItem=items.find(x=>x.code===entered&&x.id!==current.id);
+    if(matchingItem){
+      setOverlay(`${matchingItem.name}`,"bad");
+    }else{
+      setOverlay(``,"bad");
+    }
+  }
+}
+$("keypad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.action;if(a==="clear")clearInput();else if(a==="back")backspace();else if(a==="enter"){if(pluArmed){submit();pluArmed=false;}else{input="";setOverlay("","");}}else if(b.dataset.digit)pressDigit(b.dataset.digit);});
+$("pluButton").addEventListener("click",()=>{if(input){submit();}else{pluArmed=true;setOverlay("PLU ?","");}});
+["showPicture","showName","showCode"].forEach(id=>$(id).addEventListener("change",render));
+$("skipBtn").addEventListener("click",()=>{overlayMsg="Skipped.";overlayType="";chooseItem(true);});
+$("resetStats").addEventListener("click",()=>{correct=0;attempts=0;input="";setOverlay("Score reset.","");});
+$("practiceTab").onclick=()=>{ $("practiceView").classList.remove("hidden");$("manageView").classList.remove("active");$("practiceTab").classList.add("active");$("manageTab").classList.remove("active");};
+$("manageTab").onclick=()=>{ $("practiceView").classList.add("hidden");$("manageView").classList.add("active");$("manageTab").classList.add("active");$("practiceTab").classList.remove("active");drawRows();};
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function drawRows(){const q=$("searchList").value.toLowerCase();const filtered=items.filter(x=>x.name.toLowerCase().includes(q)||x.code.includes(q));$("itemTotal").textContent=`${items.length} items`;const counts={};items.forEach(x=>counts[x.code]=(counts[x.code]||0)+1);$("produceRows").innerHTML=filtered.map(x=>`<tr><td>${escapeHtml(x.name)} ${counts[x.code]>1?'<span class="duplicate">duplicate code</span>':""}</td><td>${escapeHtml(x.code)}</td><td>${x.image?"Added":"—"}</td><td class="row-actions"><button class="secondary" data-edit="${x.id}">Edit</button><button class="secondary" data-delete="${x.id}">Delete</button></td></tr>`).join("")||'<tr><td colspan="4">No matching produce.</td></tr>';}
+$("searchList").addEventListener("input",drawRows);
+function readImage(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return;}const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
+$("addBtn").onclick=async()=>{const name=$("newName").value.trim(),code=$("newCode").value.trim();if(!name||!code){alert("Enter both a produce name and PLU code.");return;}let image="";try{image=await readImage($("newImage").files[0]);}catch{}items.push({id:Date.now()+Math.random(),name,code,image});saveItems();$("newName").value="";$("newCode").value="";$("newImage").value="";drawRows();if(!current)chooseItem();};
+$("produceRows").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(ed){const x=items.find(x=>String(x.id)===ed.dataset.edit);if(!x)return;editId=x.id;$("editName").value=x.name;$("editCode").value=x.code;$("editImage").value="";$("editModal").classList.add("show");}if(del){const x=items.find(x=>String(x.id)===del.dataset.delete);if(!x)return;if(confirm(`Delete ${x.name}?`)){items=items.filter(y=>y.id!==x.id);saveItems();if(current?.id===x.id)chooseItem();drawRows();}}});
+$("cancelEdit").onclick=()=>$("editModal").classList.remove("show");
+$("saveEdit").onclick=async()=>{const x=items.find(x=>x.id===editId);if(!x)return;const name=$("editName").value.trim(),code=$("editCode").value.trim();if(!name||!code){alert("Name and PLU code are required.");return;}x.name=name;x.code=code;if($("editImage").files[0])x.image=await readImage($("editImage").files[0]);saveItems();$("editModal").classList.remove("show");if(current?.id===x.id)render();drawRows();};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(items,null,2)],{type:"application/json"});download(blob,"plu-produce-list.json");};
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;const txt=await file.text();try{let incoming;if(file.name.toLowerCase().endsWith(".csv")){incoming=txt.trim().split(/\r?\n/).slice(1).map(line=>{const [name,code]=line.split(",");return{name:name?.trim(),code:code?.trim(),image:""};});}else incoming=JSON.parse(txt);if(!Array.isArray(incoming)||!incoming.every(x=>x.name&&x.code))throw Error();const replace=confirm("Import this list? Choose OK to replace your current list, or Cancel to add these items.");items=replace?incoming.map((x,i)=>({...x,id:Date.now()+i,image:x.image||""})):items.concat(incoming.map((x,i)=>({...x,id:Date.now()+i+Math.random(),image:x.image||""})));saveItems();drawRows();chooseItem();alert("Produce list imported.");}catch{alert("Couldn't read that file. Use a JSON export from this app, or a CSV with columns named name,code.");}e.target.value="";};
+document.addEventListener("keydown",e=>{if($("manageView").classList.contains("active")||$("editModal").classList.contains("show"))return;if(/^[0-9]$/.test(e.key))pressDigit(e.key);else if(e.key==="Backspace")backspace();else if(e.key==="Escape")clearInput();else if(e.key==="Enter"){if(pluArmed)submit();else if(input)submit();}});
+chooseItem();
+</script>
+</body>
+</html>
